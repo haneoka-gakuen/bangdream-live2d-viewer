@@ -137,6 +137,11 @@ export const onCharacters = [
     pathPrefixes: ["sub_mana"],
   },
   {
+    id: "sub-kanata",
+    name: "sub 泽海奏多",
+    pathPrefixes: ["sub_kanata"],
+  },
+  {
     id: "sub-viola",
     name: "sub 薇欧拉",
     pathPrefixes: ["sub_viola"],

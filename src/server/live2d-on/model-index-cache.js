@@ -1,40 +1,23 @@
-import { onCharacterById } from "@/src/server/catalog/on-characters";
-import { readBangDreamR2Json } from "@/src/server/r2/bangdream-r2";
 import {
   getHaneokaLive2DIndex,
   getHaneokaModelsForCharacter,
   isHaneokaOnSourceEnabled,
 } from "./haneoka";
 import {
-  LIVE2D_ON_INFO_KEY,
   isOnModelForCharacter,
   toOnLive2DModelEntry,
 } from "./remote";
+import { getOnLive2DCharacters } from "./character-list";
+import { getOnLive2DInfoIndex } from "./info-index-cache";
 import { getOnLive2DModelDescriptor } from "./model-descriptor-cache";
 
 const CACHE_DURATION = 60 * 1000;
 
-let cachedInfo = null;
 const characterIndexCache = new Map();
 
-export async function getOnLive2DInfoIndex() {
-  const now = Date.now();
-  if (cachedInfo && now - cachedInfo.fetchedAt <= CACHE_DURATION) {
-    return cachedInfo;
-  }
-
-  const data = await readBangDreamR2Json(LIVE2D_ON_INFO_KEY);
-  cachedInfo = {
-    data,
-    modelDirectories: Object.keys(data || {}),
-    fetchedAt: now,
-  };
-  characterIndexCache.clear();
-  return cachedInfo;
-}
-
 export async function getOnLive2DModelIndex(characterId) {
-  const character = onCharacterById.get(characterId);
+  const { characters } = await getOnLive2DCharacters();
+  const character = characters.find((entry) => entry.id === characterId);
   if (!character) {
     throw Object.assign(new Error("Unsupported ON character ID"), { status: 400 });
   }
@@ -59,7 +42,7 @@ export async function getOnLive2DModelIndex(characterId) {
 
   const info = await getOnLive2DInfoIndex();
   const candidateModels = info.modelDirectories
-    .filter((modelDirectory) => isOnModelForCharacter(modelDirectory, characterId))
+    .filter((modelDirectory) => isOnModelForCharacter(modelDirectory, character))
     .sort((a, b) => a.localeCompare(b))
     .map(toOnLive2DModelEntry);
   const checkedModels = await Promise.all(

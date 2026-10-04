@@ -1,6 +1,6 @@
 import { onCharacters } from "@/src/server/catalog/on-characters";
 import { getHaneokaLive2DIndex, isHaneokaOnSourceEnabled } from "./haneoka";
-import { getOnLive2DInfoIndex } from "./model-index-cache";
+import { getOnLive2DInfoIndex } from "./info-index-cache";
 
 const CACHE_DURATION = 60 * 1000;
 
