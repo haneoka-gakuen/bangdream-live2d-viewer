@@ -6,8 +6,17 @@ export const EXTERNAL_URLS = {
   bestdoriLive2DAssetBase: withoutTrailingSlash(
     withFallback(process.env.NEXT_PUBLIC_BESTDORI_LIVE2D_ASSET_BASE, "https://bestdori.com/tool/live2d/asset"),
   ),
+  haneokaBase: "https://haneoka.org",
   sevenZipWasmCdn: "https://cdn.jsdelivr.net/npm/7z-wasm@1.2.0/7zz.wasm",
 };
+
+const HANEOKA_PAGE_LOCALE = "zh-CN";
+const HANEOKA_LIVE2D_SERVERS = ["jp", "intl"];
+
+export function getHaneokaLive2DUrl(server, modelId) {
+  if (!HANEOKA_LIVE2D_SERVERS.includes(server) || !modelId) return null;
+  return `${EXTERNAL_URLS.haneokaBase}/${server}/${HANEOKA_PAGE_LOCALE}/live2d/${encodeURIComponent(modelId)}/`;
+}
 
 export const PUBLIC_ASSET_PATHS = {
   libarchiveScript: "/libarchive.js",
@@ -21,6 +30,7 @@ export const PUBLIC_ASSET_PATHS = {
 export const API_ROUTES = {
   models: "/api/models",
   characterAvailability: "/api/character-availability",
+  characters: "/api/characters",
   spineModels: "/api/spine-models",
   download: "/api/download",
   spineDownload: "/api/spine-download",
@@ -30,6 +40,7 @@ export const API_ROUTES = {
   charaModified: "/api/charam",
   charaOn: "/api/charaon",
   charaOnModels: "/api/charaon/models",
+  charaOnCharacters: "/api/charaon/characters",
   spine: "/api/spine",
 };
 
@@ -84,6 +95,14 @@ export function getOnModelsApiUrl(characterId) {
   const params = new URLSearchParams({ characterId });
   params.set("rulesVersion", MODEL_LIST_RULES_VERSION);
   return `${API_ROUTES.charaOnModels}?${params.toString()}`;
+}
+
+export function getOnCharactersApiUrl() {
+  return API_ROUTES.charaOnCharacters;
+}
+
+export function getCharactersApiUrl() {
+  return API_ROUTES.characters;
 }
 
 export function getCharacterAvailabilityApiUrl(modelType, isModified = false) {

@@ -1,5 +1,3 @@
-import { onCharacterById } from "@/src/server/catalog/on-characters";
-
 export const LIVE2D_ON_ROOT_KEY = "live2d-bdon";
 export const LIVE2D_ON_INFO_KEY = `${LIVE2D_ON_ROOT_KEY}/_info.json`;
 
@@ -73,12 +71,9 @@ export const getOnLive2DAssetKey = ({ modelId, filePath = "" }) => {
   return joinR2KeyParts(LIVE2D_ON_ROOT_KEY, assetRelativePath);
 };
 
-export const isOnModelForCharacter = (modelDirectory, characterId) => {
-  const character = onCharacterById.get(characterId);
-  if (!character) return false;
-
+export const isOnModelForCharacter = (modelDirectory, character) => {
   const firstSegment = normalizeRelativePath(modelDirectory).split("/")[0] || "";
-  return (character.pathPrefixes || []).includes(firstSegment);
+  return (character?.pathPrefixes || []).includes(firstSegment);
 };
 
 export const toOnLive2DModelEntry = (modelDirectory) => {
